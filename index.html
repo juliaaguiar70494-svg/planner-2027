@@ -72,6 +72,12 @@ td button{width:44px;padding:0}td button:disabled{opacity:.25;cursor:default}.se
 .fogo{position:fixed;z-index:30;left:50%;top:50%;translate:-50% -50%;width:min(86vw,320px);background:var(--c);border:2px solid #f5821f;border-radius:24px;padding:20px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px;box-shadow:0 12px 40px #0004;animation:sobe .4s ease-out}
 @keyframes sobe{from{scale:.5;opacity:0}}@media(prefers-reduced-motion:reduce){.fogo{animation:none}}
 #login{position:fixed;inset:0;z-index:19;background:var(--c);display:grid;place-items:center;padding:20px}#login .card{display:grid;gap:10px;width:min(100%,360px)}
+#trava{position:fixed;inset:0;z-index:25;background:var(--w);color:var(--c);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;outline:0}
+.bolas{display:flex;gap:16px}.bolas i{width:16px;height:16px;border-radius:50%;border:1.5px solid var(--c)}.bolas i.on{background:var(--c)}
+.teclas{display:grid;grid-template-columns:repeat(3,64px);gap:10px}.teclas button{height:56px;background:none;color:var(--c);font-size:22px}
+#trava .leve{background:none;border:0;color:var(--c);text-decoration:underline;font-size:13px}
+.pisca i{animation:pisca .6s infinite alternate}@keyframes pisca{to{opacity:.3}}.treme{animation:treme .4s}@keyframes treme{25%{translate:-10px}75%{translate:10px}}
+@media(prefers-reduced-motion:reduce){.pisca i,.treme{animation:none}}
 </style><link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icone-180.png">
 <link rel="icon" href="icone-192.png">
@@ -235,4 +241,5 @@ function habitos(){
 const V={'Semana':semana,'Mês':mes,'Hábitos':habitos};
 desenhar();
 </script><script src="nuvem.js"></script>
+<script src="codigo.js"></script>
 </body></html>

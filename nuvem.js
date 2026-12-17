@@ -45,7 +45,7 @@ function login(rec){
    if(rec){const r=await api('/auth/v1/user',{method:'PUT',body:JSON.stringify({password:senha.value})},rec);msg.textContent=r.ok?'Senha trocada ♥':'Não foi possível trocar. Peça um novo link.';if(r.ok)setTimeout(()=>login(),1500);return}
    const r=await api('/auth/v1/token?grant_type=password',{method:'POST',body:JSON.stringify({email:mail.value.trim(),password:senha.value})});
    if(!r.ok){msg.textContent='E-mail ou senha não conferem.';return}
-   guardar(await r.json());msg.textContent='buscando seus dados…';await sincronizar();tela.remove();desenhar()
+   guardar(await r.json());window.logou?.();msg.textContent='buscando seus dados…';await sincronizar();tela.remove();desenhar()
   }catch(e){msg.textContent='Sem conexão. Tente de novo.'}}});
  const esqueci=el('button',{textContent:'esqueci a senha',onclick:async()=>{
   if(!mail.value){msg.textContent='Digite seu e-mail primeiro.';return}
@@ -54,6 +54,7 @@ function login(rec){
  const tela=el('div',{id:'login'},el('div',{className:'card'},el('h1',{textContent:'Entrar'}),...(rec?[senha,entrar]:[mail,senha,entrar,esqueci]),msg));
  document.body.append(tela)}
 const h=new URLSearchParams(location.hash.slice(1));
+window.nuvem={api,token};
 if(h.get('type')==='recovery'){history.replaceState(null,'',location.pathname);$('#capa')?.remove();login(h.get('access_token'))}
 else if(!sessao)login();else sincronizar();
 addEventListener('online',sincronizar);setInterval(sincronizar,120000);

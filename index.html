@@ -78,6 +78,12 @@ td button{width:44px;padding:0}td button:disabled{opacity:.25;cursor:default}.se
 #trava .leve{background:none;border:0;color:var(--c);text-decoration:underline;font-size:13px}
 .pisca i{animation:pisca .6s infinite alternate}@keyframes pisca{to{opacity:.3}}.treme{animation:treme .4s}@keyframes treme{25%{translate:-10px}75%{translate:10px}}
 @media(prefers-reduced-motion:reduce){.pisca i,.treme{animation:none}}
+.redonda{width:110px;height:110px;border-radius:50%;padding:0;overflow:hidden;display:block;margin:0 auto 10px}.redonda img{width:100%;height:100%;object-fit:cover}
+.nome{width:100%;border:0;text-align:center;font-size:34px;min-height:60px}.leve{border:0;background:none;text-decoration:underline;margin-top:14px}
+.vis{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px;margin-top:14px}.vis figure{position:relative;padding:8px;display:grid;gap:8px}.vis img{width:100%;border-radius:12px;display:block}.vis figure>button{position:absolute;top:12px;right:12px;background:#fff8edd9;width:44px}
+.dist{display:flex;height:16px;border-radius:16px;overflow:hidden;background:var(--p);margin:10px 0}.item b{white-space:nowrap}.estr{border:0;width:32px;padding:0;color:var(--w)}
+main>.card{margin-bottom:16px}.add input[type=number]{flex:0 0 72px}.add input[placeholder='descrição'],.add input[placeholder='livro']{flex:2 1 120px}
+.trecho{font:italic 500 24px 'Cormorant Garamond',serif;min-height:160px;color:var(--w)}
 </style><link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icone-180.png">
 <link rel="icon" href="icone-192.png">
@@ -242,4 +248,5 @@ const V={'Semana':semana,'Mês':mes,'Hábitos':habitos};
 desenhar();
 </script><script src="nuvem.js"></script>
 <script src="codigo.js"></script>
+<script src="vida.js"></script>
 </body></html>

@@ -45,7 +45,7 @@ async function checar(){
  if(pega('cod')?.h)return travar();
  try{await rpc('tem_codigo')?travar():travar(true)}catch(e){}}
 window.logou=()=>{liberar();rpc('tem_codigo').then(t=>{if(!t)travar(true)}).catch(()=>{})};
-V['Perfil']=()=>[el('h1',{textContent:'Perfil'}),el('section',{className:'card'},el('h2',{textContent:'Código de acesso'}),el('div',{className:'add'},el('button',{textContent:'criar ou trocar código',onclick:()=>travar(true)}),el('button',{textContent:'travar agora',onclick:()=>{localStorage.removeItem('turno');checar()}}))),el('p',{textContent:'O restante do Perfil chega na etapa 4 ♥'})];
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)checar()});
+window.cod={travar,checar};
 checar();
 })();

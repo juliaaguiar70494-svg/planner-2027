@@ -31,13 +31,22 @@ V['Vision board']=()=>{const ids=ler('geral').vis||[],pick=sel(async fs=>{const 
 const GR=[['ent','Entradas','#7d8a55'],['fix','Fixos','#713448'],['var','Variáveis','#b0647a'],['gua','Guardado','#4f807a']];
 const fin=d=>({ent:[],fix:[],var:[],gua:[],...ler(mk(d)).fin});
 const soma_=(f,g)=>f[g].reduce((s,x)=>s+x.v,0),sobra=d=>{const f=fin(d);return soma_(f,'ent')-soma_(f,'fix')-soma_(f,'var')-soma_(f,'gua')};
+const fab=()=>{const b=el('button',{className:'fab',ariaLabel:'lançar gasto rápido',onclick:gasto});b.innerHTML='<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>';return b};
+function gasto(){
+ const iso=x=>`${x.getFullYear()}-${pad(x.getMonth()+1)}-${pad(x.getDate())}`;let g='var';
+ const dl=el('dialog'),v=el('input',{inputMode:'decimal',placeholder:'valor R$',ariaLabel:'valor'}),q=el('input',{placeholder:'descrição',ariaLabel:'descrição'}),dt=el('input',{type:'date',value:iso(new Date()),ariaLabel:'data'});
+ const tp=[['var','Gasto'],['fix','Fixo'],['ent','Entrada'],['gua','Guardado']],bs=tp.map(([k,t])=>el('button',{type:'button',textContent:t,className:k===g?'on':'',onclick:()=>{g=k;bs.forEach((b,i)=>b.className=tp[i][0]===g?'on':'')}}));
+ const salvar=()=>{const val=num(v.value);if(!(val>0)||!dt.value)return;const dd=new Date(dt.value+'T12:00');mudar(mk(dd),m=>{(m.fin=fin(dd))[g].push({id:id(),d:dd.getDate(),q:q.value.trim()||tp.find(x=>x[0]===g)[1].toLowerCase(),v:val,pago:false})});data=dd;dl.close()};
+ [v,q].forEach(i=>i.onkeydown=e=>{if(e.key==='Enter')salvar()});
+ dl.append(el('h2',{textContent:'Lançar rápido'}),el('div',{className:'areas'},...bs),el('label',{},'Valor',v),el('label',{},'Descrição',q),el('label',{},'Data',dt),el('div',{className:'acoes'},el('button',{textContent:'cancelar',onclick:()=>dl.close()}),el('button',{className:'on',textContent:'salvar',onclick:salvar})));
+ dl.onclose=()=>dl.remove();document.body.append(dl);dl.showModal();v.focus()}
 V['Financeiro']=()=>{const f=fin(data),k=mk(data),salva=(g,fn)=>mudar(k,m=>fn((m.fin=fin(data))[g])),ent=soma_(f,'ent'),sob=sobra(data),ant=sobra(new Date(data.getFullYear(),data.getMonth()-1,1)),dif=sob-ant;
  const barra=el('div',{className:'dist'}),parte=(v,c)=>{const i=el('i');i.style.cssText=`flex:${Math.max(v,0)};background:${c}`;barra.append(i)};
  if(ent>0){parte(soma_(f,'fix'),GR[1][2]);parte(soma_(f,'var'),GR[2][2]);parte(soma_(f,'gua'),GR[3][2]);parte(sob,'#E6EBCF')}
  return[topo('Financeiro · '+MESES[data.getMonth()]+' '+data.getFullYear(),p=>new Date(data.getFullYear(),data.getMonth()+p,1)),
   card('Resumo',el('h1',{textContent:R(sob)}),el('small',{textContent:'sobrou neste mês'}),barra,el('small',{textContent:`${dif>=0?'+':'−'}${R(Math.abs(dif))} em relação ao mês anterior (${R(ant)})`})),
   el('div',{className:'cols'},...GR.map(([g,t,c])=>{const h=card(t+' · '+R(soma_(f,g)),...f[g].sort((a,b)=>a.d-b.d).map(x=>el('div',{className:'item'+(x.pago?' feito':'')},...(g==='fix'?[el('input',{type:'checkbox',checked:x.pago,ariaLabel:'pago',onchange:()=>salva(g,l=>l.find(y=>y.id===x.id).pago=!x.pago)})]:[]),el('span',{textContent:`${x.d?pad(x.d)+' · ':''}${x.q}`}),el('b',{textContent:R(x.v)}),apagarBtn(()=>salva(g,l=>l.splice(l.findIndex(y=>y.id===x.id),1))))),
-   linha([['dia','number'],['descrição'],['R$','text']],([d,q,v])=>salva(g,l=>l.push({id:id(),d:+d||0,q,v:num(v),pago:false})),'adicionar em '+t));h.firstChild.style.color=c;return h}))]};
+   linha([['dia','number'],['descrição'],['R$','text']],([d,q,v])=>salva(g,l=>l.push({id:id(),d:+d||0,q,v:num(v),pago:false})),'adicionar em '+t));h.firstChild.style.color=c;return h})),fab()]};
 
 // Leituras
 V['Leituras']=()=>{const k=mk(data),l=ler(k).liv||[],salva=f=>mudar(k,m=>f(m.liv||=[]));
@@ -45,4 +54,5 @@ V['Leituras']=()=>{const k=mk(data),l=ler(k).liv||[],salva=f=>mudar(k,m=>f(m.liv
   card(`${l.length} ${l.length===1?'livro':'livros'} · ${l.reduce((s,x)=>s+x.p,0)} páginas`,...l.map(x=>el('div',{className:'item'},el('span',{textContent:`${x.t} — ${x.a} · ${x.p} p.`}),...[1,2,3,4,5].map(n=>el('button',{className:'estr',textContent:n<=x.e?'★':'☆',ariaLabel:n+' estrelas',onclick:()=>salva(a=>a.find(y=>y.id===x.id).e=x.e===n?0:n)})),apagarBtn(()=>salva(a=>a.splice(a.findIndex(y=>y.id===x.id),1))))),
    linha([['livro'],['autor(a)'],['páginas','number']],([t,a,p])=>salva(r=>r.push({id:id(),t,a,p:+p||0,e:0})),'adicionar livro')),
   card('Trecho favorito do mês',Object.assign(campo('textarea',k,'trecho','escreva o trecho'),{className:'trecho'}))]};
+window.H={mudar,linha,R,num};
 })();

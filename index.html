@@ -84,6 +84,10 @@ td button{width:44px;padding:0}td button:disabled{opacity:.25;cursor:default}.se
 .dist{display:flex;height:16px;border-radius:16px;overflow:hidden;background:var(--p);margin:10px 0}.item b{white-space:nowrap}.estr{border:0;width:32px;padding:0;color:var(--w)}
 main>.card{margin-bottom:16px}.add input[type=number]{flex:0 0 72px}.add input[placeholder='descrição'],.add input[placeholder='livro']{flex:2 1 120px}
 .trecho{font:italic 500 24px 'Cormorant Garamond',serif;min-height:160px;color:var(--w)}
+.form{display:grid;gap:8px}.tarefa{flex-wrap:wrap;padding:6px 0}.tarefa span{flex:1;min-width:140px}.tarefa small{display:block}.tarefa>button{min-width:44px}
+details{border-bottom:1px solid var(--l);padding:4px 0 4px 8px}summary{display:flex;align-items:center;gap:6px;min-height:48px;cursor:pointer}.nm{flex:1;min-width:0;border:0;background:none;font-weight:500}
+.mini{width:36px;padding:0;border:0}.tema{flex-wrap:wrap;padding-left:8px}.mk{display:flex;align-items:center;gap:3px}.mk input{width:22px;min-height:22px;accent-color:var(--w)}
+.fab{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom));width:56px;height:56px;min-height:0;border-radius:50%;padding:0;background:var(--w);color:var(--c);border:0;box-shadow:0 4px 14px #3d2a2f66;z-index:6;display:grid;place-items:center}
 </style><link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icone-180.png">
 <link rel="icon" href="icone-192.png">
@@ -164,7 +168,7 @@ function desenhar(){
   el('section',{className:'card'},el('h2',{textContent:'Agenda do dia'}),el('button',{textContent:'+ novo compromisso',onclick:()=>abrir(null,2)}),grade),
   el('div',{className:'cols',style:'grid-template-columns:minmax(0,1fr)'},
    lista('Tarefas',tarefas,'Nenhuma tarefa neste dia.','nova tarefa',(q,h,a)=>mudarDia(x=>x.tk.push({id:id(),q,h,a,ok:false}))),
-   lista('Aniversários',niver,'Nenhum aniversário neste dia.','nome',n=>mudarAniv(l=>l.push(n))))),
+   lista('Aniversários',niver,'Nenhum aniversário neste dia.','nome',n=>mudarAniv(l=>l.push(n))),...(window.trabDia?.(data)||[]))),
   el('p',{id:'status',textContent:aviso}))}
 
 const opcoes=(s,de,ate)=>s.replaceChildren(...Array.from({length:ate-de+1},(_,k)=>el('option',{value:de+k,textContent:de+k===34?'0h':hora(de+k)})));
@@ -212,7 +216,7 @@ function mes(){
   ...(feriado(d)?[el('small',{className:'fer',textContent:feriado(d)})]:[]),
   ...anivDe(d).map(a=>el('small',{textContent:'♥ '+a})),
   el('div',{className:'evs'},...[...x.ev].sort((a,b)=>a.i-b.i).map(e=>pinta(el('small',{},el('i',{textContent:'●'}),el('span',{textContent:` ${hora(e.i)} ${e.q}`})),e.a))),
-  ...(x.tk.length?[el('small',{textContent:`${x.tk.filter(t=>t.ok).length}/${x.tk.length} feitas`})]:[]))});
+  ...(window.prazosDe?.(d)?[el('small',{className:'fer',textContent:'prazo: '+prazosDe(d)})]:[]),...(x.tk.length?[el('small',{textContent:`${x.tk.filter(t=>t.ok).length}/${x.tk.length} feitas`})]:[]))});
  const novo=el('input',{placeholder:'ex.: 20/01 prova (Enter)',ariaLabel:'nova data importante',onkeydown:e=>{if(e.key==='Enter'&&novo.value.trim())salvar(l=>l.push(novo.value.trim()))}});
  return[topo(`${MESES[m]} ${y}`,p=>new Date(y,m+p,1)),
   el('div',{className:'mes'},...'seg ter qua qui sex sáb dom'.split(' ').map(s=>el('small',{textContent:s})),...Array.from({length:vazios},()=>el('span')),...cel),
@@ -249,4 +253,5 @@ desenhar();
 </script><script src="nuvem.js"></script>
 <script src="codigo.js"></script>
 <script src="vida.js"></script>
+<script src="trab.js"></script>
 </body></html>

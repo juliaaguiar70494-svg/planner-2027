@@ -31,6 +31,13 @@ V['Vision board']=()=>{const ids=ler('geral').vis||[],pick=sel(async fs=>{const 
 const GR=[['ent','Entradas','#7d8a55'],['fix','Fixos','#713448'],['var','Variáveis','#b0647a'],['gua','Guardado','#4f807a']];
 const fin=d=>({ent:[],fix:[],var:[],gua:[],...ler(mk(d)).fin});
 const soma_=(f,g)=>f[g].reduce((s,x)=>s+x.v,0),sobra=d=>{const f=fin(d);return soma_(f,'ent')-soma_(f,'fix')-soma_(f,'var')-soma_(f,'gua')};
+function tabela(f,p){
+ const val=g=>{const s=(x,k)=>x[k].reduce((t,y)=>t+y.v,0),fp=s(g,'fix')-g.fix.filter(y=>!y.pago).reduce((t,y)=>t+y.v,0);
+  return{ent:s(g,'ent'),fix:s(g,'fix'),pg:fp,ap:s(g,'fix')-fp,var:s(g,'var'),sai:s(g,'fix')+s(g,'var'),gua:s(g,'gua'),sob:s(g,'ent')-s(g,'fix')-s(g,'var')-s(g,'gua')}},a=val(f),b=val(p);
+ const L=[['Entradas','ent',1,'#7d8a55'],['Fixos','fix',0,'#713448'],['↳ pagos','pg',0,'',1],['↳ a pagar','ap',0,'',1],['Variáveis','var',0,'#b0647a'],['Total de saídas','sai',0,'','','tot'],['Guardado','gua',1,'#4f807a'],['Sobrou','sob',1,'','','tot']];
+ const pc=(v,k)=>k==='ent'||!a.ent?'—':Math.round(100*v/a.ent)+'%',sg=n=>(n>0?'+':n<0?'−':'')+R(Math.abs(n));
+ const tr=([t,k,bom,cor,sub,tot])=>{const d=a[k]-b[k],r=el('tr',{className:(sub?'sub ':'')+(tot||'')},el('th',{textContent:t}),el('td',{textContent:R(a[k])}),el('td',{textContent:pc(a[k],k)}),el('td',{textContent:R(b[k])}),el('td',{textContent:d?sg(d):'—',className:d?((d>0)===!!bom?'pos':'neg'):''}));if(cor)r.firstChild.style.borderLeft='4px solid '+cor;return r};
+ return el('section',{className:'card'},el('h2',{textContent:'Resumo mensal completo'}),el('div',{className:'quadro'},el('table',{className:'tf'},el('thead',{},el('tr',{},...['','Este mês','% das entradas','Mês anterior','Diferença'].map(t=>el('th',{textContent:t})))),el('tbody',{},...L.map(tr)))))}
 const fab=()=>{const b=el('button',{className:'fab',ariaLabel:'lançar gasto rápido',onclick:gasto});b.innerHTML='<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>';return b};
 function gasto(){
  const iso=x=>`${x.getFullYear()}-${pad(x.getMonth()+1)}-${pad(x.getDate())}`;let g='var';
@@ -45,6 +52,7 @@ V['Financeiro']=()=>{const f=fin(data),k=mk(data),salva=(g,fn)=>mudar(k,m=>fn((m
  if(ent>0){parte(soma_(f,'fix'),GR[1][2]);parte(soma_(f,'var'),GR[2][2]);parte(soma_(f,'gua'),GR[3][2]);parte(sob,'#E6EBCF')}
  return[topo('Financeiro · '+MESES[data.getMonth()]+' '+data.getFullYear(),p=>new Date(data.getFullYear(),data.getMonth()+p,1)),
   card('Resumo',el('h1',{textContent:R(sob)}),el('small',{textContent:'sobrou neste mês'}),barra,el('small',{textContent:`${dif>=0?'+':'−'}${R(Math.abs(dif))} em relação ao mês anterior (${R(ant)})`})),
+  tabela(f,fin(new Date(data.getFullYear(),data.getMonth()-1,1))),
   el('div',{className:'cols'},...GR.map(([g,t,c])=>{const h=card(t+' · '+R(soma_(f,g)),...f[g].sort((a,b)=>a.d-b.d).map(x=>el('div',{className:'item'+(x.pago?' feito':'')},...(g==='fix'?[el('input',{type:'checkbox',checked:x.pago,ariaLabel:'pago',onchange:()=>salva(g,l=>l.find(y=>y.id===x.id).pago=!x.pago)})]:[]),el('span',{textContent:`${x.d?pad(x.d)+' · ':''}${x.q}`}),el('b',{textContent:R(x.v)}),apagarBtn(()=>salva(g,l=>l.splice(l.findIndex(y=>y.id===x.id),1))))),
    linha([['dia','number'],['descrição'],['R$','text']],([d,q,v])=>salva(g,l=>l.push({id:id(),d:+d||0,q,v:num(v),pago:false})),'adicionar em '+t));h.firstChild.style.color=c;return h})),fab()]};
 
